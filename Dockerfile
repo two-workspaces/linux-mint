@@ -60,7 +60,12 @@ RUN echo "deb http://packages.linuxmint.com zena main upstream import backport" 
 # ponytail: Railway's /healthcheck (proxied to Selkies), the page-cache dropper,
 # the Xfce session start, and webtop's Thunar wrapper.
 COPY root/ /
-RUN chmod +x /custom-cont-init.d/20-healthcheck /custom-services.d/drop-file-cache \
+RUN chmod +x /railway-gate.sh /custom-cont-init.d/20-healthcheck /custom-services.d/drop-file-cache \
       /usr/local/bin/drop-file-cache /defaults/startwm.sh /usr/bin/thunar
 
 EXPOSE 3000
+
+# Free plan (0.5 GB): serve a "needs 1 GB" page instead of starting the desktop (see
+# railway-gate.sh). Xvfb, Selkies, Xfce and Firefox don't fit there and get OOM-killed,
+# which Railway counts against the template while the deploy looks healthy.
+ENTRYPOINT ["/railway-gate.sh"]
